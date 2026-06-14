@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>自然科學 - 兒童學習遊戲</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft JhengHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        h1 {
+            color: #11998e;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+        }
+
+        h2 {
+            color: #11998e;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 10px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(17, 153, 142, 0.4);
+        }
+
+        .btn-back {
+            background: #95a5a6;
+        }
+
+        .btn-back:hover {
+            box-shadow: 0 10px 30px rgba(149, 165, 166, 0.4);
+        }
+
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .level-btn {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            border: none;
+            width: 80px;
+            height: 80px;
+            border-radius: 15px;
+            font-size: 1.5em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .level-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(17, 153, 142, 0.4);
+        }
+
+        .level-btn.locked {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        .level-btn.locked:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .question-area {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+
+        .question {
+            font-size: 1.8em;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        .emoji-display {
+            font-size: 4em;
+            margin: 20px 0;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .option-btn {
+            background: #11998e;
+            color: white;
+            border: none;
+            padding: 20px;
+            font-size: 1.3em;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .option-btn:hover {
+            background: #0d8a7e;
+            transform: scale(1.05);
+        }
+
+        .option-btn.correct {
+            background: #27ae60;
+        }
+
+        .option-btn.wrong {
+            background: #e74c3c;
+        }
+
+        .score {
+            font-size: 1.3em;
+            color: #11998e;
+            margin: 15px 0;
+        }
+
+        .progress {
+            width: 100%;
+            height: 20px;
+            background: #ecf0f1;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            transition: width 0.3s;
+        }
+
+        .emoji {
+            font-size: 3em;
+            margin: 20px 0;
+        }
+
+        .stars {
+            font-size: 2em;
+            margin: 10px 0;
+        }
+
+        .star {
+            color: #f1c40f;
+        }
+
+        .star.empty {
+            color: #bdc3c7;
+        }
+
+        .back-home {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- Start Screen -->
+        <div id="startScreen" class="screen active">
+            <div class="emoji">🌿</div>
+            <h1>自然科學</h1>
+            <p style="color: #7f8c8d; margin-bottom: 30px;">探索大自然的奧秘</p>
+            <button class="btn" onclick="showLevelSelect()">開始遊戲</button>
+            <div class="back-home">
+                <button class="btn btn-back" onclick="location.href='index.html'">← 返回首頁</button>
+            </div>
+        </div>
+
+        <!-- Level Select Screen -->
+        <div id="levelScreen" class="screen">
+            <h2>選擇關卡</h2>
+            <div class="level-grid">
+                <button class="level-btn" onclick="startLevel(1)">1</button>
+                <button class="level-btn" onclick="startLevel(2)">2</button>
+                <button class="level-btn" onclick="startLevel(3)">3</button>
+                <button class="level-btn locked" onclick="startLevel(4)">4</button>
+                <button class="level-btn locked" onclick="startLevel(5)">5</button>
+                <button class="level-btn locked" onclick="startLevel(6)">6</button>
+            </div>
+            <button class="btn btn-back" onclick="showStart()">← 返回</button>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="gameScreen" class="screen">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <button class="btn btn-back" onclick="showLevelSelect()" style="padding: 10px 20px;">← 返回</button>
+                <div class="score">分數: <span id="score">0</span></div>
+            </div>
+            <div class="progress">
+                <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+            </div>
+            <div class="question-area">
+                <div class="question" id="question"></div>
+                <div class="emoji-display" id="emojiDisplay"></div>
+                <div class="options" id="options"></div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="resultScreen" class="screen">
+            <div class="emoji" id="resultEmoji">🎉</div>
+            <h2 id="resultTitle">太棒了！</h2>
+            <div class="stars" id="resultStars"></div>
+            <p id="resultMessage"></p>
+            <div style="margin-top: 30px;">
+                <button class="btn" onclick="showLevelSelect()">選擇關卡</button>
+                <button class="btn btn-back" onclick="location.href='index.html'">返回首頁</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentLevel = 1;
+        let currentQuestion = 0;
+        let score = 0;
+        let questions = [];
+        let unlockedLevels = 3;
+
+        const allQuestions = {
+            1: [
+                { q: "哪種動物會喵喵叫？", emoji: "🐱", options: ["貓", "狗", "鳥", "魚"], answer: "貓" },
+                { q: "哪種動物會汪汪叫？", emoji: "🐶", options: ["貓", "狗", "鳥", "魚"], answer: "狗" },
+                { q: "哪種動物會飛？", emoji: "🐦", options: ["貓", "狗", "鳥", "魚"], answer: "鳥" },
+                { q: "哪種動物住在水裡？", emoji: "🐟", options: ["貓", "狗", "鳥", "魚"], answer: "魚" },
+                { q: "哪種動物有長鼻子？", emoji: "🐘", options: ["大象", "老虎", "猴子", "兔子"], answer: "大象" }
+            ],
+            2: [
+                { q: "樹木的哪個部分吸收水分？", emoji: "🌳", options: ["根", "莖", "葉", "花"], answer: "根" },
+                { q: "綠色植物用什麼進行光合作用？", emoji: "☀️", options: ["陽光", "月光", "星光", "燈光"], answer: "陽光" },
+                { q: "哪種花是紅色的？", emoji: "🌹", options: ["玫瑰", "菊花", "百合", "蘭花"], answer: "玫瑰" },
+                { q: "種子發芽需要什麼？", emoji: "🌱", options: ["水和陽光", "只有水", "只有土壤", "不需要任何東西"], answer: "水和陽光" },
+                { q: "樹葉在什麼季節會掉落？", emoji: "🍂", options: ["秋天", "春天", "夏天", "冬天"], answer: "秋天" }
+            ],
+            3: [
+                { q: "下雨時會看到什麼？", emoji: "🌧️", options: ["雲", "太陽", "星星", "月亮"], answer: "雲" },
+                { q: "什麼會帶來光和熱？", emoji: "☀️", options: ["太陽", "月亮", "星星", "雲"], answer: "太陽" },
+                { q: "什麼時候會下雪？", emoji: "❄️", options: ["冬天", "春天", "夏天", "秋天"], answer: "冬天" },
+                { q: "彩虹有幾種顏色？", emoji: "🌈", options: ["7種", "5種", "3種", "10種"], answer: "7種" },
+                { q: "什麼會帶來風？", emoji: "💨", options: ["空氣流動", "太陽", "月亮", "星星"], answer: "空氣流動" }
+            ],
+            4: [
+                { q: "地球是什麼形狀？", emoji: "🌍", options: ["圓形", "方形", "三角形", "長方形"], answer: "圓形" },
+                { q: "地球表面大部分是什麼？", emoji: "🌊", options: ["水", "陸地", "森林", "沙漠"], answer: "水" },
+                { q: "什麼是岩石經過長時間形成的？", emoji: "⛰️", options: ["石頭", "沙子", "泥土", "雪"], answer: "石頭" },
+                { q: "火山噴發時會流出什麼？", emoji: "🌋", options: ["岩漿", "水", "沙子", "雪"], answer: "岩漿" },
+                { q: "什麼是地球的保護層？", emoji: "🛡️", options: ["大氣層", "海洋", "山脈", "森林"], answer: "大氣層" }
+            ],
+            5: [
+                { q: "恐龍生活在什麼時代？", emoji: "🦕", options: ["遠古時代", "現代", "未來", "古代"], answer: "遠古時代" },
+                { q: "什麼動物是恐龍的後代？", emoji: "🦎", options: ["蜥蜴", "貓", "狗", "魚"], answer: "蜥蜴" },
+                { q: "恐龍為什麼滅絕了？", emoji: "☄️", options: ["小行星撞擊", "疾病", "飢餓", "寒冷"], answer: "小行星撞擊" },
+                { q: "什麼是化石？", emoji: "🦴", options: ["古代生物的遺跡", "石頭", "植物", "礦物"], answer: "古代生物的遺跡" },
+                { q: "什麼動物曾經和恐龍一起生活？", emoji: "🐊", options: ["鱷魚", "獅子", "老虎", "大象"], answer: "鱷魚" }
+            ],
+            6: [
+                { q: "太陽系有幾大行星？", emoji: "🪐", options: ["8個", "7個", "9個", "10個"], answer: "8個" },
+                { q: "地球是第幾顆行星？", emoji: "🌍", options: ["第3顆", "第2顆", "第4顆", "第5顆"], answer: "第3顆" },
+                { q: "什麼星球最大？", emoji: "🪐", options: ["木星", "土星", "地球", "火星"], answer: "木星" },
+                { q: "什麼是衛星？", emoji: "🌙", options: ["繞著行星轉的天體", "自己發光的天體", "流星", "彗星"], answer: "繞著行星轉的天體" },
+                { q: "月球是地球的什麼？", emoji: "🌙", options: ["衛星", "行星", "恆星", "彗星"], answer: "衛星" }
+            ]
+        };
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function showStart() {
+            showScreen('startScreen');
+        }
+
+        function showLevelSelect() {
+            updateLevelButtons();
+            showScreen('levelScreen');
+        }
+
+        function updateLevelButtons() {
+            const buttons = document.querySelectorAll('.level-btn');
+            buttons.forEach((btn, index) => {
+                const level = index + 1;
+                if (level <= unlockedLevels) {
+                    btn.classList.remove('locked');
+                    btn.onclick = () => startLevel(level);
+                } else {
+                    btn.classList.add('locked');
+                    btn.onclick = null;
+                }
+            });
+        }
+
+        function startLevel(level) {
+            if (level > unlockedLevels) return;
+            
+            currentLevel = level;
+            currentQuestion = 0;
+            score = 0;
+            questions = [...allQuestions[level]];
+            
+            document.getElementById('score').textContent = '0';
+            document.getElementById('progressBar').style.width = '0%';
+            
+            showScreen('gameScreen');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (currentQuestion >= questions.length) {
+                showResult();
+                return;
+            }
+
+            const q = questions[currentQuestion];
+            document.getElementById('question').textContent = q.q;
+            
+            const emojiDisplay = document.getElementById('emojiDisplay');
+            if (q.emoji) {
+                emojiDisplay.textContent = q.emoji;
+                emojiDisplay.style.display = 'block';
+            } else {
+                emojiDisplay.style.display = 'none';
+            }
+            
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            
+            q.options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option;
+                btn.onclick = () => checkAnswer(option, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            const progress = ((currentQuestion) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function checkAnswer(selected, btn) {
+            const q = questions[currentQuestion];
+            const buttons = document.querySelectorAll('.option-btn');
+            
+            buttons.forEach(b => b.onclick = null);
+            
+            if (selected === q.answer) {
+                btn.classList.add('correct');
+                score += 10;
+                document.getElementById('score').textContent = score;
+            } else {
+                btn.classList.add('wrong');
+                buttons.forEach(b => {
+                    if (b.textContent === q.answer) {
+                        b.classList.add('correct');
+                    }
+                });
+            }
+
+            setTimeout(() => {
+                currentQuestion++;
+                showQuestion();
+            }, 1000);
+        }
+
+        function showResult() {
+            const total = questions.length * 10;
+            const percentage = (score / total) * 100;
+            
+            let stars = 0;
+            let emoji, title, message;
+            
+            if (percentage >= 80) {
+                stars = 3;
+                emoji = '🌟';
+                title = '太棒了！';
+                message = '你得了 ' + score + ' 分！';
+                if (currentLevel < 6 && currentLevel === unlockedLevels) {
+                    unlockedLevels++;
+                }
+            } else if (percentage >= 60) {
+                stars = 2;
+                emoji = '👍';
+                title = '不錯哦！';
+                message = '你得了 ' + score + ' 分！再加油！';
+            } else {
+                stars = 1;
+                emoji = '💪';
+                title = '繼續努力！';
+                message = '你得了 ' + score + ' 分！再試一次吧！';
+            }
+
+            document.getElementById('resultEmoji').textContent = emoji;
+            document.getElementById('resultTitle').textContent = title;
+            document.getElementById('resultMessage').textContent = message;
+            
+            let starsHtml = '';
+            for (let i = 0; i < 3; i++) {
+                starsHtml += `<span class="star ${i < stars ? '' : 'empty'}">★</span>`;
+            }
+            document.getElementById('resultStars').innerHTML = starsHtml;
+            
+            showScreen('resultScreen');
+        }
+    </script>
+</body>
+</html>

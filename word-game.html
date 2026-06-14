@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>國語遊戲 - 兒童學習遊戲</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft JhengHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        h1 {
+            color: #f5576c;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+        }
+
+        h2 {
+            color: #f5576c;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 10px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn-back {
+            background: #95a5a6;
+        }
+
+        .btn-back:hover {
+            box-shadow: 0 10px 30px rgba(149, 165, 166, 0.4);
+        }
+
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .level-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            width: 80px;
+            height: 80px;
+            border-radius: 15px;
+            font-size: 1.5em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .level-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(245, 87, 108, 0.4);
+        }
+
+        .level-btn.locked {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        .level-btn.locked:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .question-area {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+
+        .question {
+            font-size: 1.8em;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .option-btn {
+            background: #f5576c;
+            color: white;
+            border: none;
+            padding: 20px;
+            font-size: 1.5em;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .option-btn:hover {
+            background: #e0485a;
+            transform: scale(1.05);
+        }
+
+        .option-btn.correct {
+            background: #27ae60;
+        }
+
+        .option-btn.wrong {
+            background: #e74c3c;
+        }
+
+        .score {
+            font-size: 1.3em;
+            color: #f5576c;
+            margin: 15px 0;
+        }
+
+        .progress {
+            width: 100%;
+            height: 20px;
+            background: #ecf0f1;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            transition: width 0.3s;
+        }
+
+        .emoji {
+            font-size: 3em;
+            margin: 20px 0;
+        }
+
+        .stars {
+            font-size: 2em;
+            margin: 10px 0;
+        }
+
+        .star {
+            color: #f1c40f;
+        }
+
+        .star.empty {
+            color: #bdc3c7;
+        }
+
+        .back-home {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- Start Screen -->
+        <div id="startScreen" class="screen active">
+            <div class="emoji">📝</div>
+            <h1>國語遊戲</h1>
+            <p style="color: #7f8c8d; margin-bottom: 30px;">學習注音和詞語</p>
+            <button class="btn" onclick="showLevelSelect()">開始遊戲</button>
+            <div class="back-home">
+                <button class="btn btn-back" onclick="location.href='index.html'">← 返回首頁</button>
+            </div>
+        </div>
+
+        <!-- Level Select Screen -->
+        <div id="levelScreen" class="screen">
+            <h2>選擇關卡</h2>
+            <div class="level-grid">
+                <button class="level-btn" onclick="startLevel(1)">1</button>
+                <button class="level-btn" onclick="startLevel(2)">2</button>
+                <button class="level-btn" onclick="startLevel(3)">3</button>
+                <button class="level-btn locked" onclick="startLevel(4)">4</button>
+                <button class="level-btn locked" onclick="startLevel(5)">5</button>
+                <button class="level-btn locked" onclick="startLevel(6)">6</button>
+            </div>
+            <button class="btn btn-back" onclick="showStart()">← 返回</button>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="gameScreen" class="screen">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <button class="btn btn-back" onclick="showLevelSelect()" style="padding: 10px 20px;">← 返回</button>
+                <div class="score">分數: <span id="score">0</span></div>
+            </div>
+            <div class="progress">
+                <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+            </div>
+            <div class="question-area">
+                <div class="question" id="question"></div>
+                <div class="options" id="options"></div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="resultScreen" class="screen">
+            <div class="emoji" id="resultEmoji">🎉</div>
+            <h2 id="resultTitle">太棒了！</h2>
+            <div class="stars" id="resultStars"></div>
+            <p id="resultMessage"></p>
+            <div style="margin-top: 30px;">
+                <button class="btn" onclick="showLevelSelect()">選擇關卡</button>
+                <button class="btn btn-back" onclick="location.href='index.html'">返回首頁</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentLevel = 1;
+        let currentQuestion = 0;
+        let score = 0;
+        let questions = [];
+        let unlockedLevels = 3;
+
+        const allQuestions = {
+            1: [
+                { q: "「ㄅ」的注音是？", options: ["b", "p", "m", "f"], answer: "b" },
+                { q: "「ㄆ」的注音是？", options: ["b", "p", "m", "f"], answer: "p" },
+                { q: "「ㄇ」的注音是？", options: ["b", "p", "m", "f"], answer: "m" },
+                { q: "「ㄈ」的注音是？", options: ["b", "p", "m", "f"], answer: "f" },
+                { q: "「ㄉ」的注音是？", options: ["d", "t", "n", "l"], answer: "d" }
+            ],
+            2: [
+                { q: "「太」的注音是？", options: ["ㄊㄞˋ", "ㄊㄞˇ", "ㄊㄞˊ", "ㄊㄞ"], answer: "ㄊㄞˋ" },
+                { q: "「陽」的注音是？", options: ["ㄧㄤˊ", "ㄧㄤˇ", "ㄧㄤˋ", "ㄧㄤ"], answer: "ㄧㄤˊ" },
+                { q: "「光」的注音是？", options: ["ㄍㄨㄤ", "ㄍㄨㄤˊ", "ㄍㄨㄤˇ", "ㄍㄨㄤˋ"], answer: "ㄍㄨㄤ" },
+                { q: "「明」的注音是？", options: ["ㄇㄧㄥˊ", "ㄇㄧㄥˇ", "ㄇㄧㄥˋ", "ㄇㄧㄥ"], answer: "ㄇㄧㄥˊ" },
+                { q: "「亮」的注音是？", options: ["ㄌㄧㄤˋ", "ㄌㄧㄤˇ", "ㄌㄧㄤˊ", "ㄌㄧㄤ"], answer: "ㄌㄧㄤˋ" }
+            ],
+            3: [
+                { q: "「一」+「二」=？", options: ["三", "四", "五", "六"], answer: "三" },
+                { q: "「三」+「四」=？", options: ["六", "七", "八", "九"], answer: "七" },
+                { q: "「五」+「五」=？", options: ["八", "九", "十", "十一"], answer: "十" },
+                { q: "「十」+「一」=？", options: ["十", "十一", "十二", "十三"], answer: "十一" },
+                { q: "「六」+「六」=？", options: ["十", "十一", "十二", "十三"], answer: "十二" }
+            ],
+            4: [
+                { q: "「目」的意思是？", options: ["眼睛", "耳朵", "鼻子", "嘴巴"], answer: "眼睛" },
+                { q: "「耳」的意思是？", options: ["眼睛", "耳朵", "鼻子", "嘴巴"], answer: "耳朵" },
+                { q: "「鼻」的意思是？", options: ["眼睛", "耳朵", "鼻子", "嘴巴"], answer: "鼻子" },
+                { q: "「口」的意思是？", options: ["眼睛", "耳朵", "鼻子", "嘴巴"], answer: "嘴巴" },
+                { q: "「手」的意思是？", options: ["腳", "手", "頭", "身體"], answer: "手" }
+            ],
+            5: [
+                { q: "「花」的部首是？", options: ["艸", "木", "竹", "禾"], answer: "艸" },
+                { q: "「樹」的部首是？", options: ["艸", "木", "竹", "禾"], answer: "木" },
+                { q: "「筆」的部首是？", options: ["艸", "木", "竹", "禾"], answer: "竹" },
+                { q: "「禾」的部首是？", options: ["艸", "木", "竹", "禾"], answer: "禾" },
+                { q: "「草」的部首是？", options: ["艸", "木", "竹", "禾"], answer: "艸" }
+            ],
+            6: [
+                { q: "「一心一意」的意思是？", options: ["專心", "開心", "傷心", "生氣"], answer: "專心" },
+                { q: "「三心二意」的意思是？", options: ["專心", "不專心", "開心", "傷心"], answer: "不專心" },
+                { q: "「四面八方」的意思是？", options: ["很多地方", "一個地方", "兩個地方", "三個地方"], answer: "很多地方" },
+                { q: "「五顏六色」的意思是？", options: ["顏色很多", "顏色很少", "只有紅色", "只有藍色"], answer: "顏色很多" },
+                { q: "「七上八下」的意思是？", options: ["緊張", "開心", "傷心", "生氣"], answer: "緊張" }
+            ]
+        };
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function showStart() {
+            showScreen('startScreen');
+        }
+
+        function showLevelSelect() {
+            updateLevelButtons();
+            showScreen('levelScreen');
+        }
+
+        function updateLevelButtons() {
+            const buttons = document.querySelectorAll('.level-btn');
+            buttons.forEach((btn, index) => {
+                const level = index + 1;
+                if (level <= unlockedLevels) {
+                    btn.classList.remove('locked');
+                    btn.onclick = () => startLevel(level);
+                } else {
+                    btn.classList.add('locked');
+                    btn.onclick = null;
+                }
+            });
+        }
+
+        function startLevel(level) {
+            if (level > unlockedLevels) return;
+            
+            currentLevel = level;
+            currentQuestion = 0;
+            score = 0;
+            questions = [...allQuestions[level]];
+            
+            document.getElementById('score').textContent = '0';
+            document.getElementById('progressBar').style.width = '0%';
+            
+            showScreen('gameScreen');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (currentQuestion >= questions.length) {
+                showResult();
+                return;
+            }
+
+            const q = questions[currentQuestion];
+            document.getElementById('question').textContent = q.q;
+            
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            
+            q.options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option;
+                btn.onclick = () => checkAnswer(option, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            const progress = ((currentQuestion) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function checkAnswer(selected, btn) {
+            const q = questions[currentQuestion];
+            const buttons = document.querySelectorAll('.option-btn');
+            
+            buttons.forEach(b => b.onclick = null);
+            
+            if (selected === q.answer) {
+                btn.classList.add('correct');
+                score += 10;
+                document.getElementById('score').textContent = score;
+            } else {
+                btn.classList.add('wrong');
+                buttons.forEach(b => {
+                    if (b.textContent === q.answer) {
+                        b.classList.add('correct');
+                    }
+                });
+            }
+
+            setTimeout(() => {
+                currentQuestion++;
+                showQuestion();
+            }, 1000);
+        }
+
+        function showResult() {
+            const total = questions.length * 10;
+            const percentage = (score / total) * 100;
+            
+            let stars = 0;
+            let emoji, title, message;
+            
+            if (percentage >= 80) {
+                stars = 3;
+                emoji = '🌟';
+                title = '太棒了！';
+                message = '你得了 ' + score + ' 分！';
+                if (currentLevel < 6 && currentLevel === unlockedLevels) {
+                    unlockedLevels++;
+                }
+            } else if (percentage >= 60) {
+                stars = 2;
+                emoji = '👍';
+                title = '不錯哦！';
+                message = '你得了 ' + score + ' 分！再加油！';
+            } else {
+                stars = 1;
+                emoji = '💪';
+                title = '繼續努力！';
+                message = '你得了 ' + score + ' 分！再試一次吧！';
+            }
+
+            document.getElementById('resultEmoji').textContent = emoji;
+            document.getElementById('resultTitle').textContent = title;
+            document.getElementById('resultMessage').textContent = message;
+            
+            let starsHtml = '';
+            for (let i = 0; i < 3; i++) {
+                starsHtml += `<span class="star ${i < stars ? '' : 'empty'}">★</span>`;
+            }
+            document.getElementById('resultStars').innerHTML = starsHtml;
+            
+            showScreen('resultScreen');
+        }
+    </script>
+</body>
+</html>

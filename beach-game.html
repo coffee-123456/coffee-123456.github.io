@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>淨灘行動 - 兒童學習遊戲</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft JhengHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 500px;
+            width: 95%;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        h1 {
+            color: #11998e;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        h2 {
+            color: #11998e;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 10px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(17, 153, 142, 0.4);
+        }
+
+        .btn-back {
+            background: #95a5a6;
+        }
+
+        .btn-back:hover {
+            box-shadow: 0 10px 30px rgba(149, 165, 166, 0.4);
+        }
+
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .level-btn {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            border: none;
+            width: 80px;
+            height: 80px;
+            border-radius: 15px;
+            font-size: 1.5em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .level-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(17, 153, 142, 0.4);
+        }
+
+        .level-btn.locked {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        .level-btn.locked:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .beach-area {
+            border-radius: 15px;
+            height: 350px;
+            position: relative;
+            overflow: hidden;
+            margin: 20px 0;
+            border: 3px solid #11998e;
+        }
+
+        .water {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60%;
+            background: linear-gradient(180deg, #4facfe 0%, #00f2fe 50%, #0099cc 100%);
+            overflow: hidden;
+        }
+
+        .sand {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 40%;
+            background: linear-gradient(180deg, #f4d03f 0%, #f39c12 100%);
+        }
+
+        .sun {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 3em;
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .cloud {
+            position: absolute;
+            top: 20px;
+            font-size: 2em;
+            animation: float-cloud 8s linear infinite;
+        }
+
+        @keyframes float-cloud {
+            0% { left: -50px; }
+            100% { left: 100%; }
+        }
+
+        .fish {
+            position: absolute;
+            font-size: 1.8em;
+            animation: swim 4s linear infinite;
+        }
+
+        @keyframes swim {
+            0% { transform: translateX(-30px); }
+            100% { transform: translateX(calc(100% + 30px)); }
+        }
+
+        .fish.reverse {
+            animation: swim-reverse 4s linear infinite;
+        }
+
+        @keyframes swim-reverse {
+            0% { transform: translateX(calc(100% + 30px)) scaleX(-1); }
+            100% { transform: translateX(-30px) scaleX(-1); }
+        }
+
+        .wave {
+            position: absolute;
+            top: 40%;
+            left: 0;
+            right: 0;
+            height: 20px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0,60 C150,120 350,0 600,60 C850,120 1050,0 1200,60 L1200,120 L0,120 Z' fill='%234facfe' opacity='0.5'/%3E%3C/svg%3E");
+            background-size: 600px 20px;
+            animation: wave 3s linear infinite;
+        }
+
+        @keyframes wave {
+            0% { background-position: 0 0; }
+            100% { background-position: 600px 0; }
+        }
+
+        .trash {
+            position: absolute;
+            font-size: 1.8em;
+            cursor: pointer;
+            transition: transform 0.2s;
+            animation: float-trash 1.5s ease-in-out infinite;
+        }
+
+        .trash:hover {
+            transform: scale(1.2);
+        }
+
+        @keyframes float-trash {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-5px) rotate(5deg); }
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 15px 0;
+            font-size: 1.1em;
+        }
+
+        .stat {
+            color: #11998e;
+            font-weight: bold;
+        }
+
+        .timer {
+            font-size: 1.3em;
+            color: #e74c3c;
+            margin: 10px 0;
+        }
+
+        .emoji {
+            font-size: 3em;
+            margin: 20px 0;
+        }
+
+        .stars {
+            font-size: 2em;
+            margin: 10px 0;
+        }
+
+        .star {
+            color: #f1c40f;
+        }
+
+        .star.empty {
+            color: #bdc3c7;
+        }
+
+        .back-home {
+            margin-top: 20px;
+        }
+
+        .game-info {
+            color: #7f8c8d;
+            margin: 10px 0;
+        }
+
+        .knowledge {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            text-align: left;
+            font-size: 0.9em;
+            color: #2e7d32;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- Start Screen -->
+        <div id="startScreen" class="screen active">
+            <div class="emoji">🏖️</div>
+            <h1>淨灘行動</h1>
+            <p class="game-info">一起來保護海洋環境！</p>
+            <div class="knowledge">
+                <strong>🌊 海洋知識：</strong><br>
+                每年有數百萬噸垃圾進入海洋，傷害海洋生物。淨灘可以保護我們的海洋！
+            </div>
+            <button class="btn" onclick="showLevelSelect()">開始遊戲</button>
+            <div class="back-home">
+                <button class="btn btn-back" onclick="location.href='index.html'">← 返回首頁</button>
+            </div>
+        </div>
+
+        <!-- Level Select Screen -->
+        <div id="levelScreen" class="screen">
+            <h2>選擇關卡</h2>
+            <div class="level-grid">
+                <button class="level-btn" onclick="startLevel(1)">1</button>
+                <button class="level-btn" onclick="startLevel(2)">2</button>
+                <button class="level-btn" onclick="startLevel(3)">3</button>
+                <button class="level-btn locked" onclick="startLevel(4)">4</button>
+                <button class="level-btn locked" onclick="startLevel(5)">5</button>
+                <button class="level-btn locked" onclick="startLevel(6)">6</button>
+            </div>
+            <button class="btn btn-back" onclick="showStart()">← 返回</button>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="gameScreen" class="screen">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <button class="btn btn-back" onclick="endGame()" style="padding: 10px 20px;">← 返回</button>
+                <div class="timer">⏱️ <span id="timer">30</span>秒</div>
+            </div>
+            <div class="stats">
+                <div class="stat">🧹 清理: <span id="score">0</span></div>
+                <div class="stat">🎯 目標: <span id="target">10</span></div>
+            </div>
+            <div class="beach-area" id="beachArea">
+                <div class="sun">☀️</div>
+                <div class="cloud">☁️</div>
+                <div class="water">
+                    <div class="wave"></div>
+                    <div class="fish" style="top: 30%; animation-delay: 0s;">🐟</div>
+                    <div class="fish reverse" style="top: 50%; animation-delay: 1s;">🐠</div>
+                    <div class="fish" style="top: 70%; animation-delay: 2s;">🐡</div>
+                    <div class="fish reverse" style="top: 20%; animation-delay: 0.5s;">🐟</div>
+                    <div class="fish" style="top: 60%; animation-delay: 1.5s;">🐠</div>
+                </div>
+                <div class="sand"></div>
+            </div>
+            <div class="knowledge" id="knowledgeBox">
+                <strong>💡 小知識：</strong><span id="knowledgeText">點擊垃圾將牠們清理乾淨！</span>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="resultScreen" class="screen">
+            <div class="emoji" id="resultEmoji">🎉</div>
+            <h2 id="resultTitle">太棒了！</h2>
+            <div class="stars" id="resultStars"></div>
+            <p id="resultMessage"></p>
+            <div style="margin-top: 30px;">
+                <button class="btn" onclick="showLevelSelect()">選擇關卡</button>
+                <button class="btn btn-back" onclick="location.href='index.html'">返回首頁</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentLevel = 1;
+        let score = 0;
+        let timeLeft = 30;
+        let gameInterval;
+        let trashInterval;
+        let unlockedLevels = 3;
+        let isPlaying = false;
+        let targetScore = 10;
+
+        const levelSettings = {
+            1: { time: 30, target: 8, trashSpeed: 2000, maxTrash: 5 },
+            2: { time: 35, target: 12, trashSpeed: 1800, maxTrash: 6 },
+            3: { time: 40, target: 15, trashSpeed: 1500, maxTrash: 7 },
+            4: { time: 40, target: 18, trashSpeed: 1200, maxTrash: 8 },
+            5: { time: 45, target: 22, trashSpeed: 1000, maxTrash: 9 },
+            6: { time: 50, target: 25, trashSpeed: 800, maxTrash: 10 }
+        };
+
+        const trashTypes = ['🥤', '🥡', '🛍️', '🧴', '🎈', '🔋', '📱', '🍔', '🧃', '📦'];
+        
+        const knowledge = [
+            "塑膠袋需要數百年才能分解，請減少使用！",
+            "吸管會傷害海龜，請使用環保吸管！",
+            "寶特瓶可以回收再製成衣服！",
+            "海灘上的垃圾會傷害海洋生物！",
+            "自帶購物袋是最環保的選擇！",
+            "電池含有毒物質，不能隨意丟棄！",
+            "減少使用一次性用品，保護地球！",
+            "淨灘活動可以保護海洋生態！",
+            "回收再利用可以減少垃圾量！",
+            "愛護環境，從小做起！"
+        ];
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function showStart() {
+            showScreen('startScreen');
+        }
+
+        function showLevelSelect() {
+            updateLevelButtons();
+            showScreen('levelScreen');
+        }
+
+        function updateLevelButtons() {
+            const buttons = document.querySelectorAll('.level-btn');
+            buttons.forEach((btn, index) => {
+                const level = index + 1;
+                if (level <= unlockedLevels) {
+                    btn.classList.remove('locked');
+                    btn.onclick = () => startLevel(level);
+                } else {
+                    btn.classList.add('locked');
+                    btn.onclick = null;
+                }
+            });
+        }
+
+        function startLevel(level) {
+            if (level > unlockedLevels) return;
+            
+            currentLevel = level;
+            score = 0;
+            timeLeft = levelSettings[level].time;
+            targetScore = levelSettings[level].target;
+            isPlaying = true;
+            
+            document.getElementById('score').textContent = '0';
+            document.getElementById('target').textContent = targetScore;
+            document.getElementById('timer').textContent = timeLeft;
+            
+            document.querySelectorAll('.trash').forEach(t => t.remove());
+            
+            showScreen('gameScreen');
+            
+            gameInterval = setInterval(updateTimer, 1000);
+            trashInterval = setInterval(addTrash, levelSettings[currentLevel].trashSpeed);
+            
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => addTrash(), i * 500);
+            }
+        }
+
+        function updateTimer() {
+            timeLeft--;
+            document.getElementById('timer').textContent = timeLeft;
+            
+            if (timeLeft <= 0) {
+                endGame();
+            }
+        }
+
+        function addTrash() {
+            if (!isPlaying) return;
+            
+            const beach = document.getElementById('beachArea');
+            const currentTrash = beach.querySelectorAll('.trash');
+            
+            if (currentTrash.length >= levelSettings[currentLevel].maxTrash) return;
+            
+            const trash = document.createElement('div');
+            trash.className = 'trash';
+            trash.textContent = trashTypes[Math.floor(Math.random() * trashTypes.length)];
+            
+            const x = 20 + Math.random() * (beach.offsetWidth - 60);
+            const y = 230 + Math.random() * 80;
+            
+            trash.style.left = x + 'px';
+            trash.style.top = y + 'px';
+            
+            trash.onclick = () => collectTrash(trash);
+            
+            beach.appendChild(trash);
+            
+            document.getElementById('knowledgeText').textContent = knowledge[Math.floor(Math.random() * knowledge.length)];
+        }
+
+        function collectTrash(trash) {
+            if (!isPlaying) return;
+            
+            trash.style.transform = 'scale(0)';
+            setTimeout(() => trash.remove(), 200);
+            score++;
+            document.getElementById('score').textContent = score;
+        }
+
+        function endGame() {
+            isPlaying = false;
+            clearInterval(gameInterval);
+            clearInterval(trashInterval);
+            
+            document.querySelectorAll('.trash').forEach(t => t.remove());
+            
+            showResult();
+        }
+
+        function showResult() {
+            let stars = 0;
+            let emoji, title, message;
+            
+            if (score >= targetScore) {
+                stars = 3;
+                emoji = '🌟';
+                title = '太棒了！';
+                message = '你清理了 ' + score + ' 件垃圾，保護了海洋！';
+                if (currentLevel < 6 && currentLevel === unlockedLevels) {
+                    unlockedLevels++;
+                }
+            } else if (score >= targetScore * 0.7) {
+                stars = 2;
+                emoji = '👍';
+                title = '不錯哦！';
+                message = '你清理了 ' + score + ' 件垃圾，再加油！';
+            } else {
+                stars = 1;
+                emoji = '💪';
+                title = '繼續努力！';
+                message = '你清理了 ' + score + ' 件垃圾，再試一次吧！';
+            }
+
+            document.getElementById('resultEmoji').textContent = emoji;
+            document.getElementById('resultTitle').textContent = title;
+            document.getElementById('resultMessage').textContent = message;
+            
+            let starsHtml = '';
+            for (let i = 0; i < 3; i++) {
+                starsHtml += `<span class="star ${i < stars ? '' : 'empty'}">★</span>`;
+            }
+            document.getElementById('resultStars').innerHTML = starsHtml;
+            
+            showScreen('resultScreen');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>棒打地鼠 - 兒童學習遊戲</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft JhengHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 500px;
+            width: 95%;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        h1 {
+            color: #f5576c;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        h2 {
+            color: #f5576c;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 10px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn-back {
+            background: #95a5a6;
+        }
+
+        .btn-back:hover {
+            box-shadow: 0 10px 30px rgba(149, 165, 166, 0.4);
+        }
+
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .level-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            width: 80px;
+            height: 80px;
+            border-radius: 15px;
+            font-size: 1.5em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .level-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(245, 87, 108, 0.4);
+        }
+
+        .level-btn.locked {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        .level-btn.locked:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .hole {
+            background: #8B4513;
+            border-radius: 50%;
+            width: 100%;
+            padding-bottom: 100%;
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .mole {
+            position: absolute;
+            bottom: -100%;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 3em;
+            transition: bottom 0.2s;
+        }
+
+        .mole.show {
+            bottom: 10%;
+        }
+
+        .hole:active .mole {
+            transform: translateX(-50%) scale(1.2);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            font-size: 1.2em;
+        }
+
+        .stat {
+            color: #f5576c;
+            font-weight: bold;
+        }
+
+        .timer {
+            font-size: 1.5em;
+            color: #e74c3c;
+            margin: 10px 0;
+        }
+
+        .emoji {
+            font-size: 3em;
+            margin: 20px 0;
+        }
+
+        .stars {
+            font-size: 2em;
+            margin: 10px 0;
+        }
+
+        .star {
+            color: #f1c40f;
+        }
+
+        .star.empty {
+            color: #bdc3c7;
+        }
+
+        .back-home {
+            margin-top: 20px;
+        }
+
+        .game-info {
+            color: #7f8c8d;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- Start Screen -->
+        <div id="startScreen" class="screen active">
+            <div class="emoji">🔨</div>
+            <h1>棒打地鼠</h1>
+            <p class="game-info">在地鼠冒出來時點擊牠！</p>
+            <button class="btn" onclick="showLevelSelect()">開始遊戲</button>
+            <div class="back-home">
+                <button class="btn btn-back" onclick="location.href='index.html'">← 返回首頁</button>
+            </div>
+        </div>
+
+        <!-- Level Select Screen -->
+        <div id="levelScreen" class="screen">
+            <h2>選擇關卡</h2>
+            <div class="level-grid">
+                <button class="level-btn" onclick="startLevel(1)">1</button>
+                <button class="level-btn" onclick="startLevel(2)">2</button>
+                <button class="level-btn" onclick="startLevel(3)">3</button>
+                <button class="level-btn locked" onclick="startLevel(4)">4</button>
+                <button class="level-btn locked" onclick="startLevel(5)">5</button>
+                <button class="level-btn locked" onclick="startLevel(6)">6</button>
+            </div>
+            <button class="btn btn-back" onclick="showStart()">← 返回</button>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="gameScreen" class="screen">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <button class="btn btn-back" onclick="endGame()" style="padding: 10px 20px;">← 返回</button>
+                <div class="timer">⏱️ <span id="timer">30</span>秒</div>
+            </div>
+            <div class="stats">
+                <div class="stat">得分: <span id="score">0</span></div>
+                <div class="stat">打中: <span id="hits">0</span></div>
+            </div>
+            <div class="game-board" id="gameBoard">
+                <div class="hole" onclick="whack(0)"><div class="mole">🐹</div></div>
+                <div class="hole" onclick="whack(1)"><div class="mole">🐹</div></div>
+                <div class="hole" onclick="whack(2)"><div class="mole">🐹</div></div>
+                <div class="hole" onclick="whack(3)"><div class="mole">🐹</div></div>
+                <div class="hole" onclick="whack(4)"><div class="mole">🐹</div></div>
+                <div class="hole" onclick="whack(5)"><div class="mole">🐹</div></div>
+                <div class="hole" onclick="whack(6)"><div class="mole">🐹</div></div>
+                <div class="hole" onclick="whack(7)"><div class="mole">🐹</div></div>
+                <div class="hole" onclick="whack(8)"><div class="mole">🐹</div></div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="resultScreen" class="screen">
+            <div class="emoji" id="resultEmoji">🎉</div>
+            <h2 id="resultTitle">太棒了！</h2>
+            <div class="stars" id="resultStars"></div>
+            <p id="resultMessage"></p>
+            <div style="margin-top: 30px;">
+                <button class="btn" onclick="showLevelSelect()">選擇關卡</button>
+                <button class="btn btn-back" onclick="location.href='index.html'">返回首頁</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentLevel = 1;
+        let score = 0;
+        let hits = 0;
+        let timeLeft = 30;
+        let gameInterval;
+        let moleInterval;
+        let unlockedLevels = 3;
+        let isPlaying = false;
+
+        const levelSettings = {
+            1: { moleSpeed: 1500, maxMoles: 1, time: 30 },
+            2: { moleSpeed: 1200, maxMoles: 2, time: 30 },
+            3: { moleSpeed: 1000, maxMoles: 2, time: 30 },
+            4: { moleSpeed: 800, maxMoles: 3, time: 25 },
+            5: { moleSpeed: 600, maxMoles: 3, time: 25 },
+            6: { moleSpeed: 400, maxMoles: 4, time: 20 }
+        };
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function showStart() {
+            showScreen('startScreen');
+        }
+
+        function showLevelSelect() {
+            updateLevelButtons();
+            showScreen('levelScreen');
+        }
+
+        function updateLevelButtons() {
+            const buttons = document.querySelectorAll('.level-btn');
+            buttons.forEach((btn, index) => {
+                const level = index + 1;
+                if (level <= unlockedLevels) {
+                    btn.classList.remove('locked');
+                    btn.onclick = () => startLevel(level);
+                } else {
+                    btn.classList.add('locked');
+                    btn.onclick = null;
+                }
+            });
+        }
+
+        function startLevel(level) {
+            if (level > unlockedLevels) return;
+            
+            currentLevel = level;
+            score = 0;
+            hits = 0;
+            timeLeft = levelSettings[level].time;
+            isPlaying = true;
+            
+            document.getElementById('score').textContent = '0';
+            document.getElementById('hits').textContent = '0';
+            document.getElementById('timer').textContent = timeLeft;
+            
+            showScreen('gameScreen');
+            
+            const moles = document.querySelectorAll('.mole');
+            moles.forEach(mole => mole.classList.remove('show'));
+            
+            gameInterval = setInterval(updateTimer, 1000);
+            moleInterval = setInterval(showMole, levelSettings[currentLevel].moleSpeed);
+        }
+
+        function updateTimer() {
+            timeLeft--;
+            document.getElementById('timer').textContent = timeLeft;
+            
+            if (timeLeft <= 0) {
+                endGame();
+            }
+        }
+
+        function showMole() {
+            if (!isPlaying) return;
+            
+            const moles = document.querySelectorAll('.mole');
+            const hiddenMoles = Array.from(moles).filter(mole => !mole.classList.contains('show'));
+            
+            if (hiddenMoles.length === 0) return;
+            
+            const activeMoles = Array.from(moles).filter(mole => mole.classList.contains('show'));
+            if (activeMoles.length >= levelSettings[currentLevel].maxMoles) return;
+            
+            const randomIndex = Math.floor(Math.random() * hiddenMoles.length);
+            hiddenMoles[randomIndex].classList.add('show');
+            
+            setTimeout(() => {
+                hiddenMoles[randomIndex].classList.remove('show');
+            }, levelSettings[currentLevel].moleSpeed);
+        }
+
+        function whack(index) {
+            if (!isPlaying) return;
+            
+            const moles = document.querySelectorAll('.mole');
+            const mole = moles[index];
+            
+            if (mole.classList.contains('show')) {
+                mole.classList.remove('show');
+                score += 10;
+                hits++;
+                document.getElementById('score').textContent = score;
+                document.getElementById('hits').textContent = hits;
+            }
+        }
+
+        function endGame() {
+            isPlaying = false;
+            clearInterval(gameInterval);
+            clearInterval(moleInterval);
+            
+            const moles = document.querySelectorAll('.mole');
+            moles.forEach(mole => mole.classList.remove('show'));
+            
+            showResult();
+        }
+
+        function showResult() {
+            let stars = 0;
+            let emoji, title, message;
+            
+            if (hits >= 15) {
+                stars = 3;
+                emoji = '🌟';
+                title = '太棒了！';
+                message = '你打中了 ' + hits + ' 隻地鼠，得了 ' + score + ' 分！';
+                if (currentLevel < 6 && currentLevel === unlockedLevels) {
+                    unlockedLevels++;
+                }
+            } else if (hits >= 10) {
+                stars = 2;
+                emoji = '👍';
+                title = '不錯哦！';
+                message = '你打中了 ' + hits + ' 隻地鼠，得了 ' + score + ' 分！再加油！';
+            } else {
+                stars = 1;
+                emoji = '💪';
+                title = '繼續努力！';
+                message = '你打中了 ' + hits + ' 隻地鼠，得了 ' + score + ' 分！再試一次吧！';
+            }
+
+            document.getElementById('resultEmoji').textContent = emoji;
+            document.getElementById('resultTitle').textContent = title;
+            document.getElementById('resultMessage').textContent = message;
+            
+            let starsHtml = '';
+            for (let i = 0; i < 3; i++) {
+                starsHtml += `<span class="star ${i < stars ? '' : 'empty'}">★</span>`;
+            }
+            document.getElementById('resultStars').innerHTML = starsHtml;
+            
+            showScreen('resultScreen');
+        }
+    </script>
+</body>
+</html>
